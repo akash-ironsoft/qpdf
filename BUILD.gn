@@ -1,0 +1,167 @@
+# Copyright 2025
+# QPDF integration for PDFium
+# Use of this source code is governed by an Apache-2.0 license.
+
+config("qpdf_config") {
+  include_dirs = [
+    "include",
+    "libqpdf",
+  ]
+
+  defines = [
+    "QPDF_NO_WCHAR_T",
+    "POINTERHOLDER_TRANSITION=4",
+  ]
+
+  cflags_cc = [
+    "-std=c++17",
+    "-Wno-deprecated-declarations",
+    "-Wno-unused-parameter",
+    "-frtti",  # QPDF requires RTTI for dynamic_cast
+  ]
+
+  if (current_os == "emscripten") {
+    defines += [
+      "QPDF_CRYPTO_NATIVE",
+      "EMSCRIPTEN",
+      "RANDOM_DATA_PROVIDER_INSECURE",
+    ]
+
+    cflags_cc += [
+      "-fexceptions",  # QPDF uses exceptions
+    ]
+  }
+}
+
+static_library("libqpdf") {
+  configs -= [
+    "//build/config/compiler:chromium_code",
+    "//build/config/compiler:no_rtti",  # Remove no-rtti config
+  ]
+  configs += [
+    "//build/config/compiler:no_chromium_code",
+    "//build/config/compiler:rtti",  # Add rtti config
+    ":qpdf_config",
+  ]
+
+  public_configs = [ ":qpdf_config" ]
+
+  sources = [
+    "libqpdf/AES_PDF_native.cc",
+    "libqpdf/BitStream.cc",
+    "libqpdf/BitWriter.cc",
+    "libqpdf/Buffer.cc",
+    "libqpdf/BufferInputSource.cc",
+    "libqpdf/ClosedFileInputSource.cc",
+    "libqpdf/ContentNormalizer.cc",
+    "libqpdf/CryptoRandomDataProvider.cc",
+    "libqpdf/FileInputSource.cc",
+    "libqpdf/InputSource.cc",
+    "libqpdf/InsecureRandomDataProvider.cc",
+    "libqpdf/JSON.cc",
+    "libqpdf/JSONHandler.cc",
+    "libqpdf/MD5.cc",
+    "libqpdf/MD5_native.cc",
+    "libqpdf/NNTree.cc",
+    "libqpdf/OffsetInputSource.cc",
+    "libqpdf/PDFVersion.cc",
+    "libqpdf/Pipeline.cc",
+    "libqpdf/Pl_AES_PDF.cc",
+    "libqpdf/Pl_ASCII85Decoder.cc",
+    "libqpdf/Pl_ASCIIHexDecoder.cc",
+    "libqpdf/Pl_Base64.cc",
+    "libqpdf/Pl_Buffer.cc",
+    "libqpdf/Pl_Concatenate.cc",
+    "libqpdf/Pl_Count.cc",
+    "libqpdf/Pl_DCT.cc",
+    "libqpdf/Pl_Discard.cc",
+    "libqpdf/Pl_Flate.cc",
+    "libqpdf/Pl_Function.cc",
+    "libqpdf/Pl_LZWDecoder.cc",
+    "libqpdf/Pl_MD5.cc",
+    "libqpdf/Pl_OStream.cc",
+    "libqpdf/Pl_PNGFilter.cc",
+    "libqpdf/Pl_QPDFTokenizer.cc",
+    "libqpdf/Pl_RC4.cc",
+    "libqpdf/Pl_RunLength.cc",
+    "libqpdf/Pl_SHA2.cc",
+    "libqpdf/Pl_StdioFile.cc",
+    "libqpdf/Pl_String.cc",
+    "libqpdf/Pl_TIFFPredictor.cc",
+    "libqpdf/QPDFAcroFormDocumentHelper.cc",
+    "libqpdf/QPDFAnnotationObjectHelper.cc",
+    "libqpdf/QPDFArgParser.cc",
+    "libqpdf/QPDF_Array.cc",
+    "libqpdf/QPDF_Bool.cc",
+    "libqpdf/QPDF.cc",
+    "libqpdf/qpdf-c.cc",
+    "libqpdf/QPDFCrypto_native.cc",
+    "libqpdf/QPDFCryptoProvider.cc",
+    "libqpdf/QPDF_Destroyed.cc",
+    "libqpdf/QPDF_Dictionary.cc",
+    "libqpdf/QPDFDocumentHelper.cc",
+    "libqpdf/QPDFEFStreamObjectHelper.cc",
+    "libqpdf/QPDFEmbeddedFileDocumentHelper.cc",
+    "libqpdf/QPDF_encryption.cc",
+    "libqpdf/QPDFExc.cc",
+    "libqpdf/QPDFFileSpecObjectHelper.cc",
+    "libqpdf/QPDFFormFieldObjectHelper.cc",
+    "libqpdf/QPDF_InlineImage.cc",
+    "libqpdf/QPDF_Integer.cc",
+    "libqpdf/QPDFJob_argv.cc",
+    "libqpdf/QPDFJob.cc",
+    "libqpdf/qpdfjob-c.cc",
+    "libqpdf/QPDFJob_config.cc",
+    "libqpdf/QPDFJob_json.cc",
+    "libqpdf/QPDF_json.cc",
+    "libqpdf/QPDF_linearization.cc",
+    "libqpdf/QPDFLogger.cc",
+    "libqpdf/qpdflogger-c.cc",
+    "libqpdf/QPDFMatrix.cc",
+    "libqpdf/QPDF_Name.cc",
+    "libqpdf/QPDFNameTreeObjectHelper.cc",
+    "libqpdf/QPDF_Null.cc",
+    "libqpdf/QPDFNumberTreeObjectHelper.cc",
+    "libqpdf/QPDFObject.cc",
+    "libqpdf/QPDFObjectHandle.cc",
+    "libqpdf/QPDFObjectHelper.cc",
+    "libqpdf/QPDFObjGen.cc",
+    "libqpdf/QPDF_Operator.cc",
+    "libqpdf/QPDF_optimization.cc",
+    "libqpdf/QPDFOutlineDocumentHelper.cc",
+    "libqpdf/QPDFOutlineObjectHelper.cc",
+    "libqpdf/QPDFPageDocumentHelper.cc",
+    "libqpdf/QPDFPageLabelDocumentHelper.cc",
+    "libqpdf/QPDFPageObjectHelper.cc",
+    "libqpdf/QPDF_pages.cc",
+    "libqpdf/QPDFParser.cc",
+    "libqpdf/QPDF_Real.cc",
+    "libqpdf/QPDF_Reserved.cc",
+    "libqpdf/QPDF_Stream.cc",
+    "libqpdf/QPDFStreamFilter.cc",
+    "libqpdf/QPDF_String.cc",
+    "libqpdf/QPDFSystemError.cc",
+    "libqpdf/QPDFTokenizer.cc",
+    "libqpdf/QPDF_Unresolved.cc",
+    "libqpdf/QPDFUsage.cc",
+    "libqpdf/QPDFValue.cc",
+    "libqpdf/QPDFWriter.cc",
+    "libqpdf/QPDFXRefEntry.cc",
+    "libqpdf/QTC.cc",
+    "libqpdf/QUtil.cc",
+    "libqpdf/RC4.cc",
+    "libqpdf/RC4_native.cc",
+    "libqpdf/ResourceFinder.cc",
+    "libqpdf/rijndael.cc",
+    "libqpdf/SecureRandomDataProvider.cc",
+    "libqpdf/SF_FlateLzwDecode.cc",
+    "libqpdf/SHA2_native.cc",
+  ]
+
+  deps = [
+    "../zlib",
+  ]
+
+  # Exclude OpenSSL and GnuTLS crypto providers (use native)
+  # Exclude files that don't compile: QPDFCrypto_openssl.cc, QPDFCrypto_gnutls.cc
+}
